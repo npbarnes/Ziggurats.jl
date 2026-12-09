@@ -428,4 +428,10 @@ end
         [(1, 2, 3)],
         ((1, 2, 3),)
     ]
+
+    @testset for d in inferrable
+        @test @inferred(canonicalize(d)) isa CanonicalArray
+        @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
+        @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
+    end
 end
