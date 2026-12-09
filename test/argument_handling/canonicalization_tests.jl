@@ -93,6 +93,9 @@ end
             @test all(islistofscalar, mlls)
             @test all(_islistofscalar, mlls)
         end
+
+        # Some specialized methods rely on this subtype relation
+        @test Vector{Tuple{T,T}} where {T<:AbstractFloat} <: ManifestlyListOfListOfScalar
     end
 
     @testset "classify / islistofscalar" begin
