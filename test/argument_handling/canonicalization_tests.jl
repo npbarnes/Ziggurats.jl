@@ -281,7 +281,7 @@ end
         )
     end
 
-    @testset "ListOfListOfScalar Validation Failures (Overlaps)" begin
+    @testset "ListOfListOfScalar Validation Failures" begin
         # Overlapping subdomains
         overlapping1 = [[1, 3], [2, 4]]
         err_msg1 = "the contiguous domains that make up `domain` must be non-overlapping. Got $overlapping1."
@@ -292,6 +292,12 @@ end
         err_msg2 = "the contiguous domains that make up `domain` must be non-overlapping. Got $overlapping2."
         @test_throws ErrorException(err_msg2) canonicalize(overlapping2)
         @test_throws ErrorException(err_msg2) canonicalize(Float32, overlapping2)
+
+        # Empty lists
+        zero_domains = Vector{Float64}[]
+        err_msg3 = "zero sub-domains provided. There must be at least one domain."
+        @test_throws ErrorException(err_msg3) canonicalize(zero_domains)
+        @test_throws ErrorException(err_msg3) canonicalize(Float32, zero_domains)
     end
 
     @testset "Top-level Domain Validation Failures" begin
