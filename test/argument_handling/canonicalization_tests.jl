@@ -228,20 +228,36 @@ end
     @testset "ListOfScalar Validation Failures" begin
         # Contiguous domain too short (< 2 elements)
         @test_throws ErrorException("a contiguous domain needs at least two distinct points to mark the boundaries. Got [1].") canonicalize([1])
+        @test_throws ErrorException("a contiguous domain needs at least two distinct points to mark the boundaries. Got [1].") canonicalize(
+            Float32,
+            [1]
+        )
         @test_throws ErrorException("a contiguous domain needs at least two distinct points to mark the boundaries. Got [3].") canonicalize([
             [1, 2],
             [3]
         ])
+        @test_throws ErrorException("a contiguous domain needs at least two distinct points to mark the boundaries. Got [3].") canonicalize(
+            Float32,
+            [[1, 2], [3]]
+        )
 
         # Contiguous domain not sorted
         @test_throws ErrorException("the critical points that make up a contiguous domain must be in increasing order. Got [2, 1].") canonicalize([
             2,
             1
         ])
+        @test_throws ErrorException("the critical points that make up a contiguous domain must be in increasing order. Got [2, 1].") canonicalize(
+            Float32,
+            [2, 1]
+        )
         @test_throws ErrorException("the critical points that make up a contiguous domain must be in increasing order. Got [2, 1].") canonicalize([
             [2, 1],
             [2, 3]
         ])
+        @test_throws ErrorException("the critical points that make up a contiguous domain must be in increasing order. Got [2, 1].") canonicalize(
+            Float32,
+            [[2, 1], [2, 3]]
+        )
 
         # Duplicates found
         @test_throws ErrorException("duplicate values found in a contiguous domain = [1, 1, 2].") canonicalize([
@@ -249,12 +265,20 @@ end
             1,
             2
         ])
+        @test_throws ErrorException("duplicate values found in a contiguous domain = [1, 1, 2].") canonicalize(
+            Float32,
+            [1, 1, 2]
+        )
 
         # Invalid element types inside purported scalar list
         @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got [\"a\", \"b\"].") canonicalize([
             "a",
             "b"
         ])
+        @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got [\"a\", \"b\"].") canonicalize(
+            Float32,
+            ["a", "b"]
+        )
     end
 
     @testset "ListOfListOfScalar Validation Failures (Overlaps)" begin
@@ -262,21 +286,31 @@ end
         overlapping1 = [[1, 3], [2, 4]]
         err_msg1 = "the contiguous domains that make up `domain` must be non-overlapping. Got $overlapping1."
         @test_throws ErrorException(err_msg1) canonicalize(overlapping1)
+        @test_throws ErrorException(err_msg1) canonicalize(Float32, overlapping1)
 
         overlapping2 = [[2, 4], [1, 3]]
         err_msg2 = "the contiguous domains that make up `domain` must be non-overlapping. Got $overlapping2."
         @test_throws ErrorException(err_msg2) canonicalize(overlapping2)
+        @test_throws ErrorException(err_msg2) canonicalize(Float32, overlapping2)
     end
 
     @testset "Top-level Domain Validation Failures" begin
         # Passing a scalar directly
         @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got 42.") canonicalize(42)
+        @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got 42.") canonicalize(
+            Float32,
+            42
+        )
 
         # Passing an unsupported type (SomethingElse)
         @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got [:a, :b].") canonicalize([
             :a,
             :b
         ])
+        @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got [:a, :b].") canonicalize(
+            Float32,
+            [:a, :b]
+        )
     end
 end
 
@@ -284,16 +318,20 @@ end
     @testset "Flat numbers (Vectors and Tuples)" begin
         @test canonicalize([1, 2, 3]) == [(1.0, 2.0), (2.0, 3.0)]
         @test canonicalize((1, 2, 3, 4)) == [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0)]
+        @test canonicalize(Float32, [1, 2, 3]) == [(1.0f0, 2.0f0), (2.0f0, 3.0f0)]
+        @test canonicalize(Float32, (1, 2, 3, 4)) == [(1.0f0, 2.0f0), (2.0f0, 3.0f0), (3.0f0, 4.0f0)]
     end
 
     @testset "Views" begin
         base_vec = [10, 20, 30, 40, 50]
         sub_view = @view base_vec[2:4] # [20, 30, 40]
         @test canonicalize(sub_view) == [(20.0, 30.0), (30.0, 40.0)]
+        @test canonicalize(Float32, sub_view) == [(20.0f0, 30.0f0), (30.0f0, 40.0f0)]
     end
 
     @testset "Iterators with length()" begin
         @test canonicalize((i+j for j in Any[0, 1]) for i in Any[1, 2, 3]) == [(1, 2), (2, 3), (3, 4)]
+        @test canonicalize(Float32, (i+j for j in Any[0, 1]) for i in Any[1, 2, 3]) == [(1, 2), (2, 3), (3, 4)]
     end
 
     @testset "Nested collections (Vectors of Vectors / Tuples)" begin
@@ -301,11 +339,20 @@ end
         @test canonicalize([[1, 2], [3, 4, 5]]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
         @test canonicalize([[1, 2], (3, 4, 5)]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
         @test canonicalize(((1, 2, 3), [4, 5])) == [(1.0, 2.0), (2.0, 3.0), (4.0, 5.0)]
+
+        @test canonicalize(Float32, [[1, 2], [3, 4, 5]]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
+        @test canonicalize(Float32, [[1, 2], (3, 4, 5)]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
+        @test canonicalize(Float32, ((1, 2, 3), [4, 5])) == [(1.0, 2.0), (2.0, 3.0), (4.0, 5.0)]
+
         # Each contiguous domain must in sorted order, but several contiguous domains need
         # not be in any particular order
         @test canonicalize([[3, 4, 5], [1, 2]]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
         @test canonicalize([[1, 2], (3, 4, 5), [2, 3]]) == [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0)]
         @test canonicalize(([4, 5], (1, 2, 3))) == [(1.0, 2.0), (2.0, 3.0), (4.0, 5.0)]
+
+        @test canonicalize(Float32, [[3, 4, 5], [1, 2]]) == [(1.0, 2.0), (3.0, 4.0), (4.0, 5.0)]
+        @test canonicalize(Float32, [[1, 2], (3, 4, 5), [2, 3]]) == [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0)]
+        @test canonicalize(Float32, ([4, 5], (1, 2, 3))) == [(1.0, 2.0), (2.0, 3.0), (4.0, 5.0)]
     end
 end
 
@@ -313,11 +360,19 @@ end
     @testset "Mixed scalar and list at top level" begin
         bad_mix = [(1, 2), 3]
         @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $bad_mix.") canonicalize(bad_mix)
+        @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $bad_mix.") canonicalize(
+            Float32,
+            bad_mix
+        )
     end
 
     @testset "Over-nested lists (lists of lists of lists)" begin
         over_nested = [[[1, 2], [3, 4]], [5, 6]]
         @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $over_nested.") canonicalize(over_nested)
+        @test_throws ErrorException("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $over_nested.") canonicalize(
+            Float32,
+            over_nested
+        )
     end
 end
 
@@ -329,6 +384,21 @@ end
     @test canonicalize(a.arr).arr === a.arr
     @test @allocated(canonicalize(a)) == 0
     @test @allocated(canonicalize(a.arr)) == 0
+
+    T = eltype(eltype(a))
+    @test T == Float64
+    @test canonicalize(T, a) === a
+    @test canonicalize(T, a.arr).arr === a.arr
+    @test @allocated(canonicalize(T, a)) == 0
+    @test @allocated(canonicalize(T, a.arr)) == 0
+
+    # When the type is changed, then === fails, but == holds. Allocation will occur.
+    @test canonicalize(Float32, a) !== a
+    @test canonicalize(Float32, a) == a
+    @test canonicalize(Float32, a.arr).arr !== a.arr
+    @test canonicalize(Float32, a.arr).arr == a.arr
+    @test @allocated(canonicalize(Float32, a)) != 0
+    @test @allocated(canonicalize(Float32, a.arr)) != 0
 end
 
 @testset "canonicalization is type-inferred for tuples and some concrete array types" begin
