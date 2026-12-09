@@ -162,7 +162,14 @@ end
             ([1, 2], (3, 4.0f0)) => Float32,
             (1.0f0, Float16(2.0)) => Float32,
             (1, π) => Float64,
-            (1.0f0, π) => Float32
+            (1.0f0, π) => Float32,
+            () => Float64,
+            ((),) => Float64,
+            ((), (1.0f0,)) => Float32,
+            ((), (1.0f0, Float16(1))) => Float32,
+            Float32[] => Float32,
+            (Float32[], Float16[]) => Float32,
+            [Float32[], Float32[]] => Float32
         ]
 
         noninferrable_cases = [
@@ -173,7 +180,12 @@ end
             [Any[1, 2], Any[3, 4.0f0]] => Float32,
             Real[1.0f0, Float16(2.0)] => Float32,
             Real[1, π] => Float64,
-            Real[1.0f0, π] => Float32
+            Real[1.0f0, π] => Float32,
+            [] => Float64,
+            [[], []] => Float64,
+            ([], []) => Float64,
+            [Float32[], []] => Float32,
+            [Float32[], Float16[]] => Float32
         ]
 
         @testset for tc in inferrable_cases
