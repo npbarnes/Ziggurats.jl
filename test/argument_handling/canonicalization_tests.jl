@@ -194,8 +194,18 @@ end
             @test @inferred(best_float_type(d)) == T
             @test best_float_type(d) == _best_float_type(d)
 
-            # canonicalize is type inferred whenever best_float_type is type inferred.
-            @test @inferred(canonicalize(d)) isa CanonicalArray{T}
+            # canonicalize is type inferred whenever d is valid and best_float_type is type inferred,
+            # or when the type is provided.
+            @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
+            @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
+            @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
+            try
+                validate(classify(d), d)
+            catch
+                # skip test if invalid
+            else
+                @test @inferred(canonicalize(d)) isa CanonicalArray{T}
+            end
         end
 
         @testset for tc in noninferrable_cases
@@ -204,6 +214,12 @@ end
             @test_throws ErrorException @inferred(best_float_type(d))
             @test best_float_type(d) == T
             @test best_float_type(d) == _best_float_type(d)
+
+            # canonicalize is type inferred whenever d is valid and best_float_type is type inferred,
+            # or when the type is provided.
+            @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
+            @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
+            @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
         end
     end
 end
