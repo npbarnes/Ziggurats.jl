@@ -435,3 +435,18 @@ end
         @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
     end
 end
+
+@testset "canonicalize is consistent between its methods and with _canonicalize" begin
+    los = [[1, 2, 3], [1.0, 2.0, 3.0]]
+    llos = [[(1.0, 2.0), (2.0, 3.0)], [[1.0, 2.0], [2.0, 3.0]], [[1, 2, 3]], [(1, 2, 3)], [(1.0, 2.0, 3.0)]]
+    arrays = [los; llos]
+
+    canon = canonicalize.(arrays)
+    _canon = [_canonicalize.(Float64, ListOfScalar(), los); _canonicalize.(Float64, ListOfListOfScalar(), llos)]
+    canon_32 = canonicalize.(Float32, arrays)
+    _canon_32 = [_canonicalize.(Float32, ListOfScalar(), los); _canonicalize.(Float32, ListOfListOfScalar(), llos)]
+
+    @test allequal([canon; _canon; canon_32; _canon_32])
+    @test all(x -> eltype(x) == Tuple{Float64,Float64}, [canon; _canon])
+    @test all(x -> eltype(x) == Tuple{Float32,Float32}, [canon_32; _canon_32])
+end
