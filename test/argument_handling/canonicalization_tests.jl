@@ -439,9 +439,11 @@ end
     arrays = [los; llos]
 
     canon = canonicalize.(arrays)
-    _canon = [_canonicalize.(Float64, ListOfScalar(), los); _canonicalize.(Float64, ListOfListOfScalar(), llos)]
+    _canon =
+        [_canonicalize.(Float64, Ref(ListOfScalar()), los); _canonicalize.(Float64, Ref(ListOfListOfScalar()), llos)]
     canon_32 = canonicalize.(Float32, arrays)
-    _canon_32 = [_canonicalize.(Float32, ListOfScalar(), los); _canonicalize.(Float32, ListOfListOfScalar(), llos)]
+    _canon_32 =
+        [_canonicalize.(Float32, Ref(ListOfScalar()), los); _canonicalize.(Float32, Ref(ListOfListOfScalar()), llos)]
 
     @test allequal([canon; _canon; canon_32; _canon_32])
     @test all(x -> eltype(x) == Tuple{Float64,Float64}, [canon; _canon])
