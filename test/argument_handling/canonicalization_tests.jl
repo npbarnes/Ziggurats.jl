@@ -189,7 +189,7 @@ end
             [[], []] => Float64,
             ([], []) => Float64,
             [Float32[], []] => Float32,
-            [Float32[], Float16[]] => Float32
+            Any[Float32[], Float16[]] => Float32
         ]
 
         @testset for tc in inferrable_cases
