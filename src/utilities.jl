@@ -229,6 +229,9 @@ function canonicalize(domain::Vector{Tuple{T,T}}) where {T<:AbstractFloat}
     CanonicalArray(domain)
 end
 canonicalize(::Type{A}, domain::Vector{Tuple{A,A}}) where {A<:AbstractFloat} = canonicalize(domain)::CanonicalArray{A}
+function canonicalize(::Type{A}, domain::Vector{Tuple{B,B}}) where {A<:AbstractFloat,B<:AbstractFloat}
+    canonicalize(convert(Vector{Tuple{A,A}}, domain))
+end
 
 function canonicalize(domain)
     T = best_float_type(domain)
