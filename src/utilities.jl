@@ -243,9 +243,9 @@ function canonicalize(::Type{A}, domain::Vector{Tuple{B,B}}) where {A<:AbstractF
 end
 
 function canonicalize(domain)
-    T = best_float_type(domain)
     t = classify(domain)
     validate(t, domain)
+    T = best_float_type(domain)
     arr = _canonicalize(T, t, domain)
     CanonicalArray(arr)
 end
