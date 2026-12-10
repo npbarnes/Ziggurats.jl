@@ -9,7 +9,10 @@ import Ziggurats:
     ListOfListOfScalar,
     Scalar,
     SomethingElse
-import Ziggurats: canonicalize, best_float_type, _best_float_type, classify, _classify, islistofscalar, _islistofscalar
+import Ziggurats: canonicalize, _canonicalize
+import Ziggurats: best_float_type, _best_float_type
+import Ziggurats: classify, _classify
+import Ziggurats: islistofscalar, _islistofscalar
 
 @testset "RollingPairs Iterator Tests" begin
     @testset "Edge cases: 0 and 1 elements" begin
