@@ -258,7 +258,7 @@ function _canonicalize(T, ::ListOfScalar, domain)
 end
 
 function _canonicalize(T, ::ListOfListOfScalar, domain)
-    num_subdomains = sum(l -> length(l)-1, domain)
+    num_subdomains = sum(l -> length(l)-1, domain; init = 0)
     result = Vector{Tuple{T,T}}(undef, num_subdomains)
     i = 1
     for group in domain
