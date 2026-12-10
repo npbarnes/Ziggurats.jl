@@ -112,6 +112,7 @@ function _classify(a)
 end
 
 best_float_type(a) = _best_float_type(a)
+best_float_type(::Tuple{}) = Float64
 @generated function best_float_type(a::Tuple)
     types = a.parameters
     if all(x -> isconcretetype(eltype(x)), types)
@@ -131,7 +132,12 @@ function _best_float_type(a)
         return float(T)
     end
 
-    float(mapreduce(typeof, promote_type, Iterators.flatten(a)))
+    I = Iterators.flatten(a)
+    if isempty(I)
+        return Float64
+    end
+
+    float(mapreduce(typeof, promote_type, I))
 end
 
 function validate(_, domain)
