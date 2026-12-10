@@ -91,10 +91,11 @@ function _islistofscalar(a)
     return true
 end
 
-struct Scalar end
-struct ListOfScalar end
-struct ListOfListOfScalar end
-struct SomethingElse end
+abstract type ClassificationOfCollection end
+struct Scalar <: ClassificationOfCollection end
+struct ListOfScalar <: ClassificationOfCollection end
+struct ListOfListOfScalar <: ClassificationOfCollection end
+struct SomethingElse <: ClassificationOfCollection end
 
 classify(::ManifestlyListOfScalar) = ListOfScalar()
 classify(::ManifestlyListOfListOfScalar) = ListOfListOfScalar()
@@ -140,16 +141,14 @@ function _best_float_type(a)
     float(mapreduce(typeof, promote_type, I))
 end
 
-function validate(_, domain)
+validate(domain) = validate(classify(domain), domain)
+
+function validate(::ClassificationOfCollection, domain)
     error("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $domain.")
     nothing
 end
 
 function validate(::ListOfScalar, domain)
-    if !(classify(domain) isa ListOfScalar)
-        error("expected a contiguous domain to be an iterator of Number values. Got $domain.")
-    end
-
     if !issorted(domain)
         error("the critical points that make up a contiguous domain must be in increasing order. Got $domain.")
     end
@@ -186,7 +185,17 @@ function is_overlapping(domain)
 end
 
 function validate(::ListOfListOfScalar, domain)
-    foreach(d -> validate(ListOfScalar(), d), domain)
+    if isempty(domain)
+        error("zero sub-domains provided. There must be at least one domain.")
+    end
+
+    for d in domain
+        t = classify(d)
+        if !(t isa ListOfScalar)
+            error("expected a contiguous domain to be an iterator of Number values. Got $d.")
+        end
+        validate(t, d)
+    end
 
     if is_overlapping(domain)
         error("the contiguous domains that make up `domain` must be non-overlapping. Got $domain.")
@@ -198,7 +207,7 @@ end
 struct CanonicalArray{T<:AbstractFloat} <: AbstractVector{Tuple{T,T}}
     arr::Vector{Tuple{T,T}}
     function CanonicalArray(arr::Vector{Tuple{T,T}}) where {T<:AbstractFloat}
-        validate(ListOfListOfScalar(), arr)
+        validate(arr)
         if issorted(arr; by = first)
             s = arr
         else
@@ -216,36 +225,24 @@ canonicalize(domain::CanonicalArray) = domain
 canonicalize(::Type{A}, domain::CanonicalArray{A}) where {A} = domain
 
 function canonicalize(domain::Vector{Tuple{T,T}}) where {T<:AbstractFloat}
-    t = classify(domain)
-    if t isa Scalar || t isa SomethingElse
-        error("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $domain.")
-    end
-    validate(t, domain)
+    validate(domain)
     CanonicalArray(domain)
 end
 canonicalize(::Type{A}, domain::Vector{Tuple{A,A}}) where {A<:AbstractFloat} = canonicalize(domain)::CanonicalArray{A}
 
 function canonicalize(domain)
+    T = best_float_type(domain)
     t = classify(domain)
-    if t isa Scalar || t isa SomethingElse
-        error("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $domain.")
-    end
     validate(t, domain)
-    CanonicalArray(_canonicalize(t, domain))
+    arr = _canonicalize(T, t, domain)
+    CanonicalArray(arr)
 end
 
 function canonicalize(::Type{A}, domain)::CanonicalArray{A} where {A}
     t = classify(domain)
-    if t isa Scalar || t isa SomethingElse
-        error("a domain must be either a iterator of Numbers or an iterator of iterators of Numbers. Got $domain.")
-    end
     validate(t, domain)
-    CanonicalArray(_canonicalize(A, t, domain))
-end
-
-function _canonicalize(t, domain)
-    T = best_float_type(domain)
-    _canonicalize(T, t, domain)
+    arr = _canonicalize(A, t, domain)
+    CanonicalArray(arr)
 end
 
 function _canonicalize(T, ::ListOfScalar, domain)
