@@ -115,7 +115,16 @@ end
 best_float_type(a) = _best_float_type(a)
 best_float_type(::Tuple{}) = Float64
 @generated function best_float_type(a::Tuple)
-    types = a.parameters
+    toplevel_types = a.parameters
+    types = []
+    for T in toplevel_types
+        if T <: Tuple
+            append!(types, T.parameters)
+        else
+            push!(types, T)
+        end
+    end
+
     if all(x -> isconcretetype(eltype(x)), types)
         T = float(mapreduce(eltype, promote_type, types))
         return :($T)
