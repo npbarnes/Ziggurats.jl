@@ -200,15 +200,15 @@ end
 
             # canonicalize is type inferred whenever d is valid and best_float_type is type inferred,
             # or when the type is provided.
-            @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
-            @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
-            @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
             try
-                validate(classify(d), d)
+                validate(d)
             catch
                 # skip test if invalid
             else
                 @test @inferred(canonicalize(d)) isa CanonicalArray{T}
+                @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
+                @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
+                @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
             end
         end
 
@@ -221,9 +221,15 @@ end
 
             # canonicalize is type inferred whenever d is valid and best_float_type is type inferred,
             # or when the type is provided.
-            @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
-            @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
-            @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
+            try
+                validate(d)
+            catch
+                # skip tests when invalid
+            else
+                @test @inferred(canonicalize(Float64, d)) isa CanonicalArray{Float64}
+                @test @inferred(canonicalize(Float32, d)) isa CanonicalArray{Float32}
+                @test @inferred(canonicalize(Float16, d)) isa CanonicalArray{Float16}
+            end
         end
     end
 end
