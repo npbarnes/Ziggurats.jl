@@ -108,12 +108,8 @@ for CZ in
     end
 end
 
-@generated function tupletype_default_numlayers(X, Y, Ns)
-    _X = extracttype(X)
-    _Y = extracttype(Y)
-    _Ns = extracttype(Ns)
-
-    vals = default_numlayers.(_X, _Y, _Ns.parameters)
+@generated function tupletype_default_numlayers(::Type{X}, ::Type{Y}, ::Type{Ns}) where {X,Y,Ns<:Tuple}
+    vals = default_numlayers.(X, Y, Ns.parameters)
 
     :(Tuple{$(vals)...})
 end
@@ -286,9 +282,8 @@ function _composite_setup(X, Y, Ns, M, pdf, domain; ipdfs, area, cdf, ccdf, p)
     return zigs_middle, at, _ipdfs, subdomains
 end
 
-extracttype(::Type{Type{T}}) where {T} = T
-@generated function middle_zigs(X, Y, Ns::Type{<:Tuple}, pdf, subdomains, ipdfs)
-    NN = extracttype(Ns).parameters
+@generated function middle_zigs(X, Y, ::Type{NT}, pdf, subdomains, ipdfs) where {NT<:Tuple}
+    NN = NT.parameters
     idxs = eachindex(NN)
 
     middles = collect(zip(idxs, NN))[2:(end - 1)]
